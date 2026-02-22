@@ -1,0 +1,158 @@
+{
+  "training_time": "2026-02-22 21:21:34",
+  "config": {
+    "name": "LGBModel_Baseline",
+    "description": "LightGBM基础模型，用于Alpha158因子预测",
+    "version": "1.0",
+    "author": "Quant Team",
+    "label": {
+      "type": "future_return",
+      "horizon": 5,
+      "formula": "Ref($close, -{horizon}) / $close - 1",
+      "use_rank_label": false,
+      "rank_config": {
+        "method": "percentile",
+        "normalize": true
+      }
+    },
+    "dataset": {
+      "train": {
+        "start_date": "2015-01-01",
+        "end_date": "2018-12-31"
+      },
+      "valid": {
+        "start_date": "2019-01-01",
+        "end_date": "2020-12-31"
+      },
+      "test": {
+        "start_date": "2021-01-01",
+        "end_date": "2023-12-31"
+      },
+      "instruments": "csi300",
+      "freq": "day"
+    },
+    "model": {
+      "objective": "regression",
+      "metric": "mse",
+      "num_leaves": 31,
+      "max_depth": 6,
+      "min_data_in_leaf": 50,
+      "learning_rate": 0.05,
+      "n_estimators": 1000,
+      "feature_fraction": 0.8,
+      "bagging_fraction": 0.8,
+      "bagging_freq": 5,
+      "lambda_l1": 0.0,
+      "lambda_l2": 0.0,
+      "min_gain_to_split": 0.0,
+      "early_stopping_rounds": 50,
+      "num_threads": 4,
+      "verbose": -1,
+      "random_state": 42
+    },
+    "training": {
+      "use_validation": true,
+      "early_stopping_rounds": 50,
+      "log_period": 100,
+      "save_log": true,
+      "log_dir": "e:/Project/量化2/logs"
+    },
+    "features": {
+      "source": "alpha158",
+      "processors": [
+        {
+          "class": "ProcessInf",
+          "description": "处理无穷值"
+        },
+        {
+          "class": "ZScoreNorm",
+          "description": "Z-Score标准化"
+        },
+        {
+          "class": "Fillna",
+          "description": "填充缺失值"
+        }
+      ],
+      "feature_selection": {
+        "enabled": false,
+        "method": "importance",
+        "n_features": 100
+      }
+    },
+    "output": {
+      "model_dir": "e:/Project/量化2/models/saved",
+      "model_filename": "lgb_model_{date}.pkl",
+      "save_feature_importance": true,
+      "save_predictions": true,
+      "prediction_dir": "e:/Project/量化2/predictions"
+    },
+    "evaluation": {
+      "metrics": [
+        "ic",
+        "rank_ic",
+        "mse",
+        "mae"
+      ],
+      "ic_method": "spearman",
+      "group_ic": {
+        "enabled": true,
+        "n_groups": 5
+      },
+      "cumulative_ic": true
+    },
+    "backtest": {
+      "enabled": false,
+      "strategy": {
+        "topk": 30,
+        "n_drop": 5
+      },
+      "start_date": "2019-01-01",
+      "end_date": "2020-09-25",
+      "account": 100000000,
+      "benchmark": "csi300"
+    }
+  },
+  "model_info": {
+    "model_type": "LightGBM",
+    "objective": "regression",
+    "metric": "mse",
+    "num_features": 158,
+    "best_iteration": 1,
+    "best_score": {
+      "train": {
+        "l2": 0.0003990854381425542
+      },
+      "valid": {
+        "l2": 0.0003971625569852239
+      }
+    },
+    "num_leaves": 31,
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "feature_importance_top10": [
+      "factor_120",
+      "factor_100",
+      "factor_34",
+      "factor_98",
+      "factor_81",
+      "factor_114",
+      "factor_117",
+      "factor_22",
+      "factor_138",
+      "factor_129"
+    ]
+  },
+  "metrics": {
+    "ic": -0.0010915003248337417,
+    "rank_ic": -0.0010915003248337417,
+    "pearson_ic": 0.0019964755156338227,
+    "mse": 0.0004026593115461495,
+    "mae": 0.016025484397897805,
+    "rmse": 0.02006637265541905,
+    "sample_count": 50000,
+    "daily_mean_ic": -0.00029145543594033676,
+    "icir": -0.002889933980749942,
+    "positive_ic_ratio": 0.482,
+    "daily_ic_std": 0.10085193567802668
+  }
+}

@@ -1,0 +1,266 @@
+# Alpha158因子库配置文件
+# 定义因子计算参数、标准化方法和数据范围
+
+# ============================================================
+# 因子计算配置
+# ============================================================
+factor:
+  # K线形态因子配置
+  kbar:
+    enabled: true
+    description: "K线形态因子，反映K线形态特征"
+    factors:
+      - name: "KMID"
+        formula: "($close-$open)/$open"
+        description: "K线中点位置，收盘价相对开盘价的位置"
+      - name: "KLEN"
+        formula: "($high-$low)/$open"
+        description: "K线长度，当日振幅"
+      - name: "KMID2"
+        formula: "($close-$open)/($high-$low+1e-12)"
+        description: "K线实体相对位置"
+      - name: "KUP"
+        formula: "($high-Greater($open, $close))/$open"
+        description: "上影线长度"
+      - name: "KUP2"
+        formula: "($high-Greater($open, $close))/($high-$low+1e-12)"
+        description: "上影线相对位置"
+      - name: "KLOW"
+        formula: "(Less($open, $close)-$low)/$open"
+        description: "下影线长度"
+      - name: "KLOW2"
+        formula: "(Less($open, $close)-$low)/($high-$low+1e-12)"
+        description: "下影线相对位置"
+      - name: "KSFT"
+        formula: "(2*$close-$high-$low)/$open"
+        description: "K线偏移"
+      - name: "KSFT2"
+        formula: "(2*$close-$high-$low)/($high-$low+1e-12)"
+        description: "K线偏移相对位置"
+
+  # 价格因子配置
+  price:
+    enabled: true
+    description: "原始价格相关因子"
+    windows: [0]  # 时间窗口
+    features: ["OPEN", "HIGH", "LOW", "VWAP"]  # 价格字段
+
+  # 成交量因子配置
+  volume:
+    enabled: true
+    description: "成交量相关因子"
+    windows: [0]  # 时间窗口
+
+  # 滚动统计因子配置
+  rolling:
+    enabled: true
+    description: "滚动统计因子，包含动量、波动率、情感等多类因子"
+    windows: [5, 10, 20, 30, 60]  # 滚动窗口大小
+    
+    # 动量因子
+    momentum:
+      - name: "ROC"
+        description: "变化率 (Rate of Change)"
+      - name: "MA"
+        description: "移动平均 (Moving Average)"
+      - name: "BETA"
+        description: "线性回归斜率"
+    
+    # 波动率因子
+    volatility:
+      - name: "STD"
+        description: "标准差"
+      - name: "RSQR"
+        description: "R方值"
+      - name: "RESI"
+        description: "残差"
+    
+    # 价格位置因子
+    position:
+      - name: "MAX"
+        description: "最高价最大值"
+      - name: "MIN"
+        description: "最低价最小值"
+      - name: "QTLU"
+        description: "上分位数 (80%)"
+      - name: "QTLD"
+        description: "下分位数 (20%)"
+      - name: "RANK"
+        description: "排名百分比"
+      - name: "RSV"
+        description: "相对强弱值"
+    
+    # 时间因子
+    timing:
+      - name: "IMAX"
+        description: "最高价出现时间"
+      - name: "IMIN"
+        description: "最低价出现时间"
+      - name: "IMXD"
+        description: "高低价时间差"
+    
+    # 相关性因子
+    correlation:
+      - name: "CORR"
+        description: "价格与成交量相关性"
+      - name: "CORD"
+        description: "价格变化与成交量变化相关性"
+    
+    # 情感因子
+    sentiment:
+      - name: "CNTP"
+        description: "上涨天数占比"
+      - name: "CNTN"
+        description: "下跌天数占比"
+      - name: "CNTD"
+        description: "涨跌天数差"
+      - name: "SUMP"
+        description: "上涨幅度占比 (类似RSI)"
+      - name: "SUMN"
+        description: "下跌幅度占比"
+      - name: "SUMD"
+        description: "涨跌幅度差"
+    
+    # 成交量因子
+    volume_features:
+      - name: "VMA"
+        description: "成交量移动平均"
+      - name: "VSTD"
+        description: "成交量标准差"
+      - name: "WVMA"
+        description: "成交量加权价格波动"
+      - name: "VSUMP"
+        description: "成交量增加占比"
+      - name: "VSUMN"
+        description: "成交量减少占比"
+      - name: "VSUMD"
+        description: "成交量增减差"
+
+    # 排除的因子 (可选)
+    exclude: []
+
+# ============================================================
+# 标准化配置
+# ============================================================
+normalization:
+  # 去极值配置
+  winsorize:
+    enabled: true
+    method: "mad"  # mad, sigma, percentile
+    threshold: 3.0  # MAD倍数或百分位阈值
+    description: "使用MAD方法去除极端值，阈值设为3倍中位数绝对偏差"
+
+  # 缺失值处理配置
+  fillna:
+    enabled: true
+    method: "ffill"  # ffill, mean, industry_mean, interpolate
+    limit: 5  # 最大连续填充次数
+    description: "使用前值填充处理缺失值，最多连续填充5次"
+
+  # 标准化配置
+  standardize:
+    enabled: true
+    method: "zscore"  # zscore, minmax, rank
+    description: "使用Z-Score方法进行标准化"
+
+  # 中性化配置
+  neutralize:
+    industry:
+      enabled: false  # 是否进行行业中性化
+      classification: "sw"  # sw(申万), zz(中信)
+      description: "行业中性化，减去行业均值"
+    market_cap:
+      enabled: false  # 是否进行市值中性化
+      description: "市值中性化，回归取残差"
+
+# ============================================================
+# 数据范围配置
+# ============================================================
+data:
+  # 股票池配置
+  market: "csi300"  # csi300, csi500, all
+  markets:
+    - name: "csi300"
+      description: "沪深300成分股"
+      enabled: true
+    - name: "csi500"
+      description: "中证500成分股"
+      enabled: true
+
+  # 时间范围
+  start_date: "2010-01-01"
+  end_date: "2020-09-25"
+  
+  # 数据频率
+  freq: "day"  # day, week, month
+
+  # 数据字段
+  fields:
+    - "open"
+    - "close"
+    - "high"
+    - "low"
+    - "volume"
+    - "amount"
+    - "vwap"  # 成交量加权平均价
+
+# ============================================================
+# 标签配置
+# ============================================================
+label:
+  # 标签定义: 未来N日收益率
+  formula: "Ref($close, -2)/Ref($close, -1) - 1"
+  name: "LABEL0"
+  description: "未来1日收益率作为预测目标"
+
+# ============================================================
+# 处理器配置 (用于QLib Pipeline)
+# ============================================================
+processors:
+  # 推断处理器 (特征处理)
+  infer_processors:
+    - class: "ProcessInf"
+      description: "处理无穷值"
+    - class: "ZScoreNorm"
+      description: "Z-Score标准化"
+    - class: "Fillna"
+      description: "填充缺失值"
+
+  # 学习处理器 (标签处理)
+  learn_processors:
+    - class: "DropnaLabel"
+      description: "删除标签缺失的样本"
+    - class: "CSZScoreNorm"
+      kwargs:
+        fields_group: "label"
+      description: "截面Z-Score标准化"
+
+# ============================================================
+# 输出配置
+# ============================================================
+output:
+  # 因子数据保存路径
+  feature_path: "e:/Project/量化2/data/features/alpha158"
+  
+  # 是否保存中间结果
+  save_intermediate: false
+  
+  # 数据格式
+  format: "parquet"  # parquet, csv, hdf5
+
+# ============================================================
+# 因子统计配置
+# ============================================================
+statistics:
+  # 是否计算因子统计信息
+  enabled: true
+  
+  # IC计算配置
+  ic:
+    method: "spearman"  # spearman, pearson
+    periods: [1, 5, 10, 20]  # 预测期数
+  
+  # 因子相关性配置
+  correlation:
+    threshold: 0.7  # 高相关性阈值
+    description: "因子相关性超过阈值时需要关注共线性问题"

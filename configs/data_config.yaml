@@ -1,0 +1,156 @@
+# 数据配置文件
+# 用于配置数据下载、处理和存储相关参数
+
+# 数据下载配置
+download:
+  # 数据源类型
+  source: "qlib"  # qlib内置数据源
+  
+  # 数据类型
+  data_type: "day"  # 日频数据
+  
+  # 时间范围
+  start_date: "2015-01-01"
+  end_date: "2023-12-31"
+  
+  # 股票池
+  markets:
+    - name: "csi300"
+      description: "沪深300成分股"
+      enabled: true
+    - name: "csi500"
+      description: "中证500成分股"
+      enabled: true
+  
+  # 是否跳过已存在的数据
+  skip_exists: true
+  
+  # 下载并发数
+  max_workers: 4
+
+# 数据字段配置
+fields:
+  # 日频行情字段
+  daily:
+    - name: "open"
+      description: "开盘价"
+      type: "float"
+    - name: "close"
+      description: "收盘价"
+      type: "float"
+    - name: "high"
+      description: "最高价"
+      type: "float"
+    - name: "low"
+      description: "最低价"
+      type: "float"
+    - name: "volume"
+      description: "成交量"
+      type: "float"
+    - name: "amount"
+      description: "成交额"
+      type: "float"
+    - name: "adjustflag"
+      description: "复权标志"
+      type: "int"
+    - name: "turn"
+      description: "换手率"
+      type: "float"
+    - name: "pe"
+      description: "市盈率"
+      type: "float"
+    - name: "pb"
+      description: "市净率"
+      type: "float"
+    - name: "ps"
+      description: "市销率"
+      type: "float"
+    - name: "pcf"
+      description: "市现率"
+      type: "float"
+    - name: "is_open"
+      description: "是否开市"
+      type: "int"
+
+# 数据存储配置
+storage:
+  # 数据格式
+  format: "binary"  # QLib二进制格式
+  
+  # 数据版本
+  version: "v1.0"
+  
+  # 压缩配置
+  compression:
+    enabled: true
+    level: 5  # 压缩级别 1-9
+  
+  # 分区配置
+  partition:
+    # 按时间分区
+    by_date: true
+    # 按股票分区
+    by_instrument: true
+
+# 数据质量检查配置
+quality_check:
+  # 是否启用数据质量检查
+  enabled: true
+  
+  # 检查项目
+  checks:
+    - name: "missing_values"
+      description: "缺失值检查"
+      threshold: 0.1  # 缺失率阈值
+    - name: "outliers"
+      description: "异常值检查"
+      method: "iqr"  # IQR方法
+      threshold: 3.0  # 倍数
+    - name: "duplicates"
+      description: "重复值检查"
+    - name: "consistency"
+      description: "一致性检查"
+  
+  # 报告输出路径
+  report_path: "e:/Project/量化2/reports/data_quality"
+
+# 数据更新配置
+update:
+  # 是否启用自动更新
+  auto_update: false
+  
+  # 更新频率（天）
+  frequency: 1
+  
+  # 更新时间（24小时制）
+  update_time: "18:00"
+
+# 数据备份配置
+backup:
+  # 是否启用备份
+  enabled: false
+  
+  # 备份路径
+  path: "e:/Project/量化2/data/backup"
+  
+  # 保留备份数量
+  keep_count: 5
+
+# 复权配置
+adjust:
+  # 复权类型: none(不复权), pre(前复权), post(后复权)
+  type: "pre"
+  
+  # 是否包含分红信息
+  include_dividend: true
+  
+  # 是否包含拆股信息
+  include_split: true
+
+# 日历配置
+calendar:
+  # 交易日历类型
+  type: "CN"  # 中国A股
+  
+  # 时区
+  timezone: "Asia/Shanghai"

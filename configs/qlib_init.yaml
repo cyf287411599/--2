@@ -1,0 +1,59 @@
+# QLib 初始化配置文件
+# 用于配置QLib框架的初始化参数
+
+# QLib数据存储路径
+provider_uri: "e:/Project/量化2/data/qlib_data"
+
+# 内存缓存配置
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  # 如果没有Redis，使用内存缓存
+  # 使用None表示不使用Redis
+  # password: null
+
+# 日志级别配置
+logging:
+  level: "INFO"
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+
+# 数据缓存配置
+cache:
+  # 缓存目录
+  cache_dir: "e:/Project/量化2/data/.cache"
+  # 缓存过期时间（秒）
+  expire_time: 86400
+
+# 表达式引擎配置
+expression:
+  # 表达式缓存大小
+  cache_size: 1000
+
+# 并行计算配置
+parallel:
+  # 并行任务数
+  n_jobs: -1  # -1表示使用所有CPU核心
+  # 后端类型
+  backend: "multiprocessing"
+
+# 数据源配置
+data_source:
+  # 默认数据源类型
+  type: "local"
+  # 数据源优先级
+  priority: ["local", "remote"]
+
+# 时区设置
+timezone: "Asia/Shanghai"
+
+# 股票池配置
+market:
+  # 默认市场
+  default: "csi300"  # 沪深300
+  # 可用市场列表
+  available:
+    - "csi300"   # 沪深300
+    - "csi500"   # 中证500
+    - "csi100"   # 中证100
+    - "all"      # 全市场

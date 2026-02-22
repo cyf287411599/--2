@@ -1,0 +1,194 @@
+# LightGBM模型配置文件
+# 定义模型参数、训练参数和标签参数
+
+# ============================================================
+# 模型基本信息
+# ============================================================
+name: "LGBModel_Baseline"
+description: "LightGBM基础模型，用于Alpha158因子预测"
+version: "1.0"
+author: "Quant Team"
+
+# ============================================================
+# 标签配置
+# ============================================================
+label:
+  # 标签类型: future_return (未来收益率), rank (截面排名)
+  type: "future_return"
+  
+  # 预测期数 (未来N日收益率)
+  horizon: 5  # N=5, 10, 20 可选
+  
+  # 标签计算公式: (close(t+N) / close(t)) - 1
+  formula: "Ref($close, -{horizon}) / $close - 1"
+  
+  # 是否使用Rank标签 (截面排名)
+  use_rank_label: false
+  
+  # Rank标签配置
+  rank_config:
+    method: "percentile"  # percentile, rank
+    normalize: true  # 是否归一化到[0,1]
+
+# ============================================================
+# 数据集划分
+# ============================================================
+dataset:
+  # 训练集
+  train:
+    start_date: "2015-01-01"
+    end_date: "2018-12-31"
+  
+  # 验证集
+  valid:
+    start_date: "2019-01-01"
+    end_date: "2020-12-31"
+  
+  # 测试集
+  test:
+    start_date: "2021-01-01"
+    end_date: "2023-12-31"
+  
+  # 股票池
+  instruments: "csi300"
+  
+  # 数据频率
+  freq: "day"
+
+# ============================================================
+# LightGBM模型参数
+# ============================================================
+model:
+  # 模型类型
+  objective: "regression"  # regression, rank_xendcg, binary
+  metric: "mse"  # mse, mae, rmse, ndcg
+  
+  # 树结构参数
+  num_leaves: 31
+  max_depth: 6
+  min_data_in_leaf: 50
+  
+  # 学习参数
+  learning_rate: 0.05
+  n_estimators: 1000
+  
+  # 特征采样
+  feature_fraction: 0.8
+  bagging_fraction: 0.8
+  bagging_freq: 5
+  
+  # 正则化参数
+  lambda_l1: 0.0
+  lambda_l2: 0.0
+  min_gain_to_split: 0.0
+  
+  # 早停参数
+  early_stopping_rounds: 50
+  
+  # 并行参数
+  num_threads: 4
+  
+  # 日志参数
+  verbose: -1
+  
+  # 随机种子
+  random_state: 42
+
+# ============================================================
+# 训练配置
+# ============================================================
+training:
+  # 是否使用验证集
+  use_validation: true
+  
+  # 早停轮数
+  early_stopping_rounds: 50
+  
+  # 日志打印频率
+  log_period: 100
+  
+  # 是否保存训练日志
+  save_log: true
+  
+  # 训练日志保存路径
+  log_dir: "e:/Project/量化2/logs"
+
+# ============================================================
+# 特征配置
+# ============================================================
+features:
+  # 特征来源
+  source: "alpha158"  # alpha158, custom
+  
+  # 特征处理器配置
+  processors:
+    - class: "ProcessInf"
+      description: "处理无穷值"
+    - class: "ZScoreNorm"
+      description: "Z-Score标准化"
+    - class: "Fillna"
+      description: "填充缺失值"
+  
+  # 是否进行特征选择
+  feature_selection:
+    enabled: false
+    method: "importance"  # importance, correlation, mutual_info
+    n_features: 100
+
+# ============================================================
+# 输出配置
+# ============================================================
+output:
+  # 模型保存路径
+  model_dir: "e:/Project/量化2/models/saved"
+  
+  # 模型文件名格式
+  model_filename: "lgb_model_{date}.pkl"
+  
+  # 是否保存特征重要性
+  save_feature_importance: true
+  
+  # 是否保存预测结果
+  save_predictions: true
+  
+  # 预测结果保存路径
+  prediction_dir: "e:/Project/量化2/predictions"
+
+# ============================================================
+# 评估配置
+# ============================================================
+evaluation:
+  # 评估指标
+  metrics:
+    - "ic"  # 信息系数
+    - "rank_ic"  # 排名IC
+    - "mse"  # 均方误差
+    - "mae"  # 平均绝对误差
+  
+  # IC计算方法
+  ic_method: "spearman"  # spearman, pearson
+  
+  # 是否计算分组IC
+  group_ic:
+    enabled: true
+    n_groups: 5  # 分组数量
+  
+  # 是否计算累计IC
+  cumulative_ic: true
+
+# ============================================================
+# 回测配置 (可选)
+# ============================================================
+backtest:
+  enabled: false
+  
+  # 策略配置
+  strategy:
+    topk: 30
+    n_drop: 5
+  
+  # 回测参数
+  start_date: "2019-01-01"
+  end_date: "2020-09-25"
+  account: 100000000
+  benchmark: "csi300"
